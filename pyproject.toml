@@ -1,7 +1,7 @@
 [project]
-name = "dlnshackathon"
+name = "dlns"
 version = "0.1.0"
-description = "Add your description here"
+description = "DLNS Hackathon Project"
 readme = "README.md"
 authors = [
     { name = "Ocisor" }
@@ -16,8 +16,14 @@ dependencies = [
 ]
 
 [project.scripts]
-dlnshackathon = "dlnshackathon:main"
+dlns = "dlns.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.16,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]

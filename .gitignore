@@ -1,4 +1,12 @@
-.venv/
-__pycache__/
-*.pyc
-.env
+*.py[cod]
+.env.*
+!.env.example
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
