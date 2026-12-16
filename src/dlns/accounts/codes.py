@@ -5,6 +5,24 @@ LINK_CODE_TTL = timedelta(minutes = 10)
 CODE_LENGTH = 6
 
 #Removed characters like O and 0 that you could mix up.
-ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
-def new_code()
+def new_code():
+    return ''.join(secrets.choice(ALPHABET) for i in range(CODE_LENGTH))
+
+def normalise(rawString: str):
+    return rawString.strip().upper()
+
+#Assume code is already normalised
+def is_valid_format(code: str):
+    if len(code) != CODE_LENGTH: return False
+    for char in code:
+        if char not in ALPHABET:
+            return False
+    return True
+
+def is_expired(expires_at: datetime, now: datetime):
+    if now >= expires_at:
+        return True
+    return False
+
