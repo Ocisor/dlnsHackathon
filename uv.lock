@@ -1,0 +1,4 @@
+uv init --package
+uv python pin 3.12
+uv add fastapi uvicorn discord.py twitchio python-dotenv
+uv run python -m dlns.main
