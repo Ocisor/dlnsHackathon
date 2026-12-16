@@ -1,5 +1,5 @@
 from enum import StrEnum
-from datetime import datetime
+from datetime import datetime, timedelta
 
 class Platform(StrEnum):
     TWITCH = "twitch"
@@ -25,3 +25,22 @@ class PlatformLink():
         self.platform_user_id = platform_user_id
         self.platform_username = platform_username
         self.linked_at = linked_at
+
+#For Account linking i think the best approach is as follows:
+#User signs up on the discord, creating a discord account under their name. 
+#Then they ask the signup bot for a link code.
+#The bot returns a unique code of N random characters
+#The user then types a command into the chat of the account they want to link
+#E.g. !link K7QM2X
+#The chat scraper catches this and links the user who sent the message to the discord acc
+#Using PlatformLink() above.
+#Probably responds in discord what the linked account was or something idk
+class LinkCode():
+    def __init__(self, code: str, account_id: int, created_at: datetime, expires_at: datetime, used_at: datetime | None = None):
+        self.code = code
+        self.account_id = account_id
+        #When the link is created and expired not the account btw
+        self.created_at = created_at
+        self.expires_at = expires_at
+        self.used_at = used_at
+
