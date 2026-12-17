@@ -10,7 +10,7 @@ from .models import Account, LinkCode, Platform, PlatformLink
 #Arbitrary idk what this should be!
 STARTING_POINTS = 100
 
-def signup(conn: sqlite3.Connection, discord_id: int, discord_name: str, now: datetime | None = None):
+def signup(conn: sqlite3.Connection, discord_id: int, discord_name: str, now: datetime | None = None) -> Account | None:
     if now is None:
         now = datetime.now(UTC)
 
@@ -23,14 +23,14 @@ def signup(conn: sqlite3.Connection, discord_id: int, discord_name: str, now: da
         return accounts_repo.insert_account(conn, discord_id, discord_name, STARTING_POINTS, now)
 
 
-def create_link_code(conn: sqlite3.Connection, account_id: int, now: datetime | None = None):
+def create_link_code(conn: sqlite3.Connection, account_id: int, now: datetime | None = None) -> LinkCode | None:
     if not now: now = datetime.now(UTC)
     new_code = LinkCode(codes.new_code(), account_id, now, now + codes.LINK_CODE_TTL, None)
     accounts_repo.insert_link_code(conn, new_code)
     return new_code
 
 #Im going to stop putting conn: sqlite3 blah blah blah
-def redeem_link_code(conn, code: str, platform: Platform, platform_user_id: str, platform_username: str, now = None):
+def redeem_link_code(conn, code: str, platform: Platform, platform_user_id: str, platform_username: str, now = None) -> tuple[Account, LinkCode] | None:
     now = datetime.now(UTC)
     code = codes.normalise(code)
     if not codes.is_valid_format(code): raise InvalidCode
