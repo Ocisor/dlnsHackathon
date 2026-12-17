@@ -10,7 +10,7 @@ from .models import Account, LinkCode, Platform, PlatformLink
 #Arbitrary idk what this should be!
 STARTING_POINTS = 100
 
-def signup(conn: sqlite3.Connection, discord_id: int, discord_name: str, now: datetime | None = None) -> Account | None:
+def signup(conn: sqlite3.Connection, discord_id: int, discord_name: str, now: datetime | None = None) -> Account:
     if now is None:
         now = datetime.now(UTC)
 
@@ -23,21 +23,23 @@ def signup(conn: sqlite3.Connection, discord_id: int, discord_name: str, now: da
         return accounts_repo.insert_account(conn, discord_id, discord_name, STARTING_POINTS, now)
 
 
-def create_link_code(conn: sqlite3.Connection, account_id: int, now: datetime | None = None) -> LinkCode | None:
+def create_link_code(conn: sqlite3.Connection, account_id: int, now: datetime | None = None) -> LinkCode:
     if not now: now = datetime.now(UTC)
     new_code = LinkCode(codes.new_code(), account_id, now, now + codes.LINK_CODE_TTL, None)
-    accounts_repo.insert_link_code(conn, new_code)
+    with conn:
+        accounts_repo.insert_link_code(conn, new_code)
     return new_code
 
 #Im going to stop putting conn: sqlite3 blah blah blah
-def redeem_link_code(conn, code: str, platform: Platform, platform_user_id: str, platform_username: str, now = None) -> tuple[Account, LinkCode] | None:
-    now = datetime.now(UTC)
+def redeem_link_code(conn, code: str, platform: Platform, platform_user_id: str, platform_username: str, now: datetime | None = None) -> tuple[Account, PlatformLink]:
+    if not now: now = datetime.now(UTC)
     code = codes.normalise(code)
     if not codes.is_valid_format(code): raise InvalidCode
     link_code = accounts_repo.get_link_code(conn, code)
-    if not link_code: raise CodeUsed
+    if not link_code: raise InvalidCode
+    if link_code.used_at: raise CodeUsed
     if codes.is_expired(link_code.expires_at, now): raise CodeExpired
-    if accounts_repo.get_link(conn, platform, platform_user_id): AlreadyLinked
+    if accounts_repo.get_link(conn, platform, platform_user_id): raise AlreadyLinked
     platform_link = PlatformLink(link_code.account_id, platform, platform_user_id, platform_username, now)
 
     with conn:
@@ -46,14 +48,14 @@ def redeem_link_code(conn, code: str, platform: Platform, platform_user_id: str,
 
     account = accounts_repo.get_account_by_id(conn, link_code.account_id)
 
-    return account, link_code
+    return account, platform_link
 
 #Imma start adding return types to functions because its getting confusing when I'm looking back.
 #This function specifically is a helper so i dont have to keep importing database files. Just account.
 def get_account_by_discord(conn, discord_id: int) -> Account | None:
     return accounts_repo.get_account_by_discord_id(conn, discord_id)
 
-def get_account_by_platform(conn, platform: Platform, platform_user_id) -> Account | None:
-    link = accounts_repo.get_link(conn, platform)
+def get_account_by_platform(conn, platform: Platform, platform_user_id: str) -> Account | None:
+    link = accounts_repo.get_link(conn, platform, platform_user_id)
     if not link: return None
     return accounts_repo.get_account_by_id(conn, link.account_id)
