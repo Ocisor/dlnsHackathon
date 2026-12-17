@@ -15,4 +15,5 @@ class CodeUsed(AccountError):
     """The code was found, but has already been used."""
 class AlreadyLinked(AccountError):
     """This platform user is already linked to a discord account."""
-
+class AccountAlreadyHasDifferentLink(AccountError):
+    """This discord account already has a different platform link established."""
