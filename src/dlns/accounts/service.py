@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from dlns.db import accounts_repo
 
 from . import codes
-from .errors import AlreadyLinked, AlreadySignedUp, CodeExpired, CodeUsed, InvalidCode
+from .errors import AlreadyLinked, AlreadySignedUp, CodeExpired, CodeUsed, InvalidCode, AccountAlreadyHasDifferentLink
 from .models import Account, LinkCode, Platform, PlatformLink
 
 #Arbitrary idk what this should be!
@@ -41,6 +41,7 @@ def redeem_link_code(conn, code: str, platform: Platform, platform_user_id: str,
     if codes.is_expired(link_code.expires_at, now): raise CodeExpired
     if accounts_repo.get_link(conn, platform, platform_user_id): raise AlreadyLinked
     platform_link = PlatformLink(link_code.account_id, platform, platform_user_id, platform_username, now)
+    if not accounts_repo.get_link_for_account(conn, platform_link.account_id, platform): raise AccountAlreadyHasDifferentLink
 
     with conn:
         if not accounts_repo.mark_code_used(conn, code, now): raise CodeUsed
