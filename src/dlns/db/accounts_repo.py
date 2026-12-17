@@ -36,6 +36,6 @@ def insert_link(conn: sqlite3.Connection, link: PlatformLink) -> None:
     """Stores a new PlatformLink"""
     raise NotImplementedError
 
-def get_link_for_account(conn, discord_id: int, platform: Platform) -> PlatformLink | None:
+def get_link_for_account(conn, account_id: int, platform: Platform) -> PlatformLink | None:
     """Does this discord account already have a platfrom link?"""
     raise NotImplementedError

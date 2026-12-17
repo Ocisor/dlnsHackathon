@@ -17,3 +17,4 @@ class AlreadyLinked(AccountError):
     """This platform user is already linked to a discord account."""
 class AccountAlreadyHasDifferentLink(AccountError):
     """This discord account already has a different platform link established."""
+    
